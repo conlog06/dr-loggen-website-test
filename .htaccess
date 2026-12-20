@@ -1,9 +1,22 @@
 # Zahnarztpraxis Dr. Loggen — saubere URLs ohne .html (für IONOS/Apache)
 Options -MultiViews
-RewriteEngine On
+DirectoryIndex index.html
 
-# 1) Alte Adressen mit .html (außer Google-Bestätigungsdatei google….html) dauerhaft auf die saubere Adresse umleiten
+# Apache-Rechtschreibkorrektur aus (verhindert die Seite „Multiple Choices")
+<IfModule mod_speling.c>
+  CheckSpelling Off
+</IfModule>
+
+RewriteEngine On
+RewriteBase /
+
+# 0) Immer HTTPS verwenden (SSL muss in IONOS aktiviert sein)
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+# 1) Alte Adressen mit .html dauerhaft auf die saubere Adresse umleiten
 #    (z. B. /kontakt.html -> /kontakt, /index.html -> /)
+#    Ausnahme: Google-Bestätigungsdatei google….html
 RewriteCond %{THE_REQUEST} \s/index\.html[\s?] [NC]
 RewriteRule ^ / [R=301,L]
 RewriteCond %{THE_REQUEST} \s/([^.\s?]+)\.html[\s?] [NC]
@@ -14,14 +27,10 @@ RewriteRule ^ /%1 [R=301,L]
 #    (z. B. /kontakt lädt kontakt.html — die Adresszeile bleibt /kontakt)
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{DOCUMENT_ROOT}/$1.html -f
-RewriteRule ^([^.]+?)/?$ $1.html [L]
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.+?)/?$ $1.html [L]
 
-# 3) Immer HTTPS verwenden (SSL muss in IONOS aktiviert sein)
-RewriteCond %{HTTPS} !=on
-RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
-
-# 4) Sinnvolle Browser-Zwischenspeicherung
+# 3) Sinnvolle Browser-Zwischenspeicherung
 <IfModule mod_expires.c>
   ExpiresActive On
   ExpiresByType image/jpeg "access plus 30 days"
