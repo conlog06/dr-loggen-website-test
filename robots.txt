@@ -1,0 +1,9 @@
+# robots.txt – Zahnarztpraxis Dr. Frank Loggen, Bissendorf
+# https://www.dr-loggen.de/
+
+User-agent: *
+Allow: /
+Disallow: /ANLEITUNG.md
+Disallow: /.htaccess
+
+Sitemap: https://www.dr-loggen.de/sitemap.xml
